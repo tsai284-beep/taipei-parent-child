@@ -308,7 +308,7 @@
 <script>
 
 let activities = [];
-let lastUpdated = "2026/07/25 12:00";
+let lastUpdated = "2026/12/24 14:00";
 
 // 各館報名開放規則（依台北育兒網公告；每月固定日中午12:30開放）
 const REG_RULES = {
@@ -489,7 +489,7 @@ function render(){
     if(selectedWeekdays.size>0 && !selectedWeekdays.has(a.weekday)) return false;
     if(selectedCenters.size>0 && !selectedCenters.has(a.center)) return false;
     if(selectedMethods.size>0 && !selectedMethods.has(a.method)) return false;
-    if(availOnlyMode && a.note && a.note.includes("額滿")) return false;
+    if(availOnlyMode && a.note && (a.note.includes("額滿") || a.note.includes("截止"))) return false;
     if(adultOnlyMode){
       return a.adultOnly;
     } else {
@@ -500,9 +500,10 @@ function render(){
   });
 
   list.sort((a,b)=>{
-    const da = parseInt(String(a.date).split("/")[1],10) || 0;
-    const db = parseInt(String(b.date).split("/")[1],10) || 0;
-    return da-db;
+    const key = x => { const p = String(x.date).split("/"); const m = parseInt(p[0],10)||0, d = parseInt(p[1],10)||0; return (m < 7 ? m + 12 : m) * 100 + d; };
+    const ka = key(a), kb = key(b);
+    if(ka !== kb) return ka - kb;
+    return String(a.time||"").localeCompare(String(b.time||""));
   });
 
   document.getElementById("resultCount").textContent = `符合 ${list.length} 場活動`;
